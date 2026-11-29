@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposal Digital - Optimalisasi Mobilitas & Aset Keluarga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Custom Glassmorphism & Gradients */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-pill {
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-gold {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-enter {
+            animation: slideFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-sky-500 selection:text-white">
+
+    <!-- Ambient Background Glows -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-sky-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/2 -right-32 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-32 left-1/3 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Top Navigation / Header -->
+    <header class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                <i data-lucide="car-front" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-sky-400 block">Untuk Bapak & Mamak Tercinta</span>
+                <h1 class="text-base sm:text-lg font-bold text-slate-100">Usulan Mobilitas Oryza Ginting</h1>
+            </div>
+        </div>
+
+        <!-- Mode Toggle & Progress -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button id="toggleViewBtn" onclick="togglePresentationMode()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 flex items-center gap-2 transition">
+                <i data-lucide="book-open" class="w-4 h-4 text-sky-400"></i>
+                <span id="viewModeText">Baca Semua Sekaligus</span>
+            </button>
+            <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200">
+                Halaman <span id="currentSlideNum" class="text-sky-400">1</span> dari <span id="totalSlideNum">6</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Helper Hint for Parents -->
+    <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 mb-2">
+        <p class="text-xs text-slate-400 text-center sm:text-left">
+            💡 <span class="text-slate-300">Petunjuk:</span> Tekan tombol biru <strong class="text-sky-400">"Halaman Selanjutnya"</strong> di bawah untuk membaca halaman berikutnya.
+        </p>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 mb-4">
+        <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 transition-all duration-300 rounded-full" style="width: 16.66%;"></div>
+        </div>
+    </div>
+
+    <!-- Main Content Area (Single Slide View) -->
+    <main id="singleSlideContainer" class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-center">
+        <!-- Dynamic Slide Content Injected Here -->
+    </main>
+
+    <!-- All Slides Overview Container (Hidden by Default) -->
+    <section id="allSlidesContainer" class="hidden relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 space-y-6">
+        <!-- All slides rendered here when toggled -->
+    </section>
+
+    <!-- Bottom Controls (Parent-Friendly Large Buttons) -->
+    <footer id="slideControls" class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-3 sm:gap-4">
+        <button id="prevBtn" onclick="changeSlide(-1)" class="px-5 sm:px-6 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none border-2 border-slate-700 text-slate-100 text-sm sm:text-base font-bold flex items-center gap-2.5 transition active:scale-95">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            <span>Kembali</span>
+        </button>
+
+        <!-- Slide Dots -->
+        <div id="slideDots" class="hidden md:flex items-center gap-2.5"></div>
+
+        <button id="nextBtn" onclick="changeSlide(1)" class="px-6 sm:px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white text-sm sm:text-base font-bold shadow-lg shadow-sky-500/30 flex items-center gap-2.5 transition active:scale-95">
+            <span id="nextBtnText">Halaman Selanjutnya</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+    </footer>
+
+    <!-- Custom Modal Notification (No alert/confirm used) -->
+            <button onclick="closeModal()" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-base transition">
+                Siap Laksanakan, Pak & Mak!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data Slide Presentasi Lengkap (Disesuaikan agar mudah dipahami Bapak & Mamak)
+        const slides = [
+            {
+                id: 1,
+                badge: "HALAMAN 01 • LATAR BELAKANG",
+                title: "Menjaga Inventaris Rumah & Meringankan Jadwal Pagi",
+                subtitle: "Proposal solusi praktis jadwal sekolah-les sekaligus menjaga kesehatan mesin mobil Bapak.",
+                render: () => `
+                    <div class="glass-card w-full rounded-3xl p-6 sm:p-10 slide-enter">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill text-sky-400 text-xs sm:text-sm font-semibold mb-5">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>HALAMAN 01 • SITUASI & IDE UTAMA</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-4">
+                            Solusi Praktis Jadwal Ujian Besok & <span class="gradient-text">Perawatan Mobil Bapak</span>
+                        </h2>
+                        <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-7 max-w-3xl">
+                            Pak, Mak, besok Ory masuk sekolah jam <strong class="text-white">07.30 pagi</strong>, pulang ke rumah dulu jam <strong class="text-white">11.00 siang</strong> karena jadwal ujian, lalu berangkat lagi ke tempat les jam <strong class="text-white">16.00 sore</strong>. Kalau menunggu di sekolah dari jam 11 sampai jam 4 pasti bosan dan tidak efektif, sedangkan kalau bolak-balik naik Grab ongkosnya mahal—apalagi pagi diprediksi hujan dan Mamak masuk kerja jam <strong class="text-white">07.00 pagi</strong>.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center mb-3">
+                                    <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="font-bold text-white text-base sm:text-lg mb-1.5">Jadwal Ujian Bolak-Balik</h3>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Berangkat jam 07.30, pulang ujian jam 11.00 untuk istirahat di rumah, lalu ke les jam 16.00. Kalau pakai Grab berkali-kali biayanya jauh lebih mahal.
+                                </p>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
+                                    <i data-lucide="cloud-rain" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="font-bold text-white text-base sm:text-lg mb-1.5">Pagi Hujan & Mamak Jam 07.00</h3>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Mamak masuk kerja jam 07.00 pagi sedangkan Ory masuk jam 07.30 dalam kondisi pagi diprediksi hujan. Bawa mobil membuat Mamak tidak buru-buru dan kami tidak kehujanan.
+                                </p>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <div class="w-11 h-11 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-3">
+                                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="font-bold text-white text-base sm:text-lg mb-1.5">Jaga Mobil Tetap Bergerak</h3>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Mobil Bapak yang platnya baru diperpanjang tetap terjaga mesinnya supaya tidak rusak karena kelamaan diam seperti mobil Mamak.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 2,
+                badge: "HALAMAN 02 • KEUNTUNGAN UNTUK MAMAK",
+                title: "Keuntungan Langsung untuk Mamak",
+                subtitle: "Mengurangi beban antar-jemput dan memberi ruang istirahat lebih banyak.",
+                render: () => `
+                    <div class="glass-card w-full rounded-3xl p-6 sm:p-10 slide-enter">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-400 text-xs sm:text-sm font-semibold mb-5">
+                            <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                            <span>HALAMAN 02 • MANFAAT UNTUK MAMAK</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+                            Mamak Tidak Perlu Lagi <span class="text-pink-400">Buru-Buru Sebelum Jam 7 Pagi</span>
+                        </h2>
+                        <p class="text-slate-200 text-base mb-7">
+                            Karena Mamak masuk kerja pukul 07.00 WIB, membawa mobil sendiri membuat persiapan pagi Mamak jauh lebih tenang dan tidak stres di jalan.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-pink-500/20 text-pink-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="clock" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base sm:text-lg mb-1">Fokus Persiapan Kerja Mamak</h3>
+                                    <p class="text-sm text-slate-300 leading-relaxed">
+                                        Mamak bisa bersiap kerja dengan santai tanpa takut terlambat masuk kantor jam 7 pagi karena harus memutar arah mengantar kami dulu.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="umbrella" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base sm:text-lg mb-1">Aman Saat Cuaca Hujan</h3>
+                                    <p class="text-sm text-slate-300 leading-relaxed">
+                                        Saat pagi hujan dan jalanan macet, Mamak tidak perlu repot menerobos macet dua kali. Kami terlindungi di dalam mobil.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="battery-charging" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base sm:text-lg mb-1">Tenaga Mamak Tidak Terkuras</h3>
+                                    <p class="text-sm text-slate-300 leading-relaxed">
+                                        Mengurangi lelah menyetir pada jam pulang sekolah (11.00) dan pulang les (16.00) sehingga Mamak punya waktu istirahat lebih banyak.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i data-lucide="users" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-white text-base sm:text-lg mb-1">Sekalian Mengantar Adik/Kami</h3>
+                                    <p class="text-sm text-slate-300 leading-relaxed">
+                                        Ory bisa langsung meng-handle keberangkatan kami bersama-sama dengan tertib dan tepat waktu.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 3,
+                badge: "HALAMAN 03 • KEUNTUNGAN UNTUK BAPAK",
+                title: "Keuntungan Langsung untuk Bapak",
+                subtitle: "Perawatan aset berjalan otomatis tanpa mengganggu mobilitas kerja Bapak.",
+                render: () => `
+                    <div class="glass-card w-full rounded-3xl p-6 sm:p-10 slide-enter">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs sm:text-sm font-semibold mb-5">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                            <span>HALAMAN 03 • MANFAAT UNTUK BAPAK & MOBIL</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+                            Inventaris Rumah Terjaga & <span class="gradient-gold">Kereta Tetap Bapak Pakai</span>
+                        </h2>
+                        <p class="text-slate-200 text-base mb-7">
+                            Mobil adalah inventaris rumah yang perlu dijaga kelestarian serta pergerakannya agar tidak rusak seperti kejadian pada mobil Mamak.
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">01. Mesin Tetap Sehat</span>
+                                <h3 class="font-bold text-white text-lg mt-1 mb-2">Oli & Aki Terisi Normal</h3>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Mobil yang dipakai jalan membantu sirkulasi oli melumasi mesin, mengisi daya aki, dan mencegah ban kempes atau rem macet.
+                                </p>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">02. Plat Baru Diperpanjang</span>
+                                <h3 class="font-bold text-white text-lg mt-1 mb-2">Administrasi Tidak Sia-Sia</h3>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Pajak dan plat yang baru Bapak perpanjang menjadi benar-benar bermanfaat untuk kebutuhan keluarga setiap hari.
+                                </p>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">03. Motor Tetap Fokus Bapak</span>
+                                <h3 class="font-bold text-white text-lg mt-1 mb-2">Kereta Bapak Tidak Terganggu</h3>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Karena kereta (motor) dipakai Bapak untuk aktivitas harian, mobil menjadi solusi paling pas untuk transportasi Ory.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center gap-3">
+                            <i data-lucide="info" class="w-6 h-6 text-amber-400 shrink-0"></i>
+                            <p class="text-sm text-amber-100">
+                                <strong>Fakta Perawatan Mobil:</strong> Mobil yang rutin dikendarai minimal 20–30 menit jauh lebih awet komponen kelistrikan dan AC-nya dibanding hanya dipanaskan diam di garasi.
+                            </p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 4,
+                badge: "HALAMAN 04 • EFISIENSI & PENGALAMAN",
+                title: "Hemat Ongkos Grab & Melatih Tanggung Jawab",
+                subtitle: "Perbandingan objektif antara memakai Grab vs mengoptimalkan mobil rumah.",
+                render: () => `
+                    <div class="glass-card w-full rounded-3xl p-6 sm:p-10 slide-enter">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs sm:text-sm font-semibold mb-5">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i>
+                            <span>HALAMAN 04 • EFISIENSI BIAYA & KARAKTER</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-6">
+                            Perbandingan Praktis & <span class="gradient-text">Pengalaman Baru Ory</span>
+                        </h2>
+
+                        <!-- Comparison Table -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div class="p-5 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-bold text-slate-300 text-base">Jika Terus Pakai Grab</span>
+                                    <span class="px-3 py-1 rounded-full text-xs bg-rose-500/20 text-rose-300 font-semibold">Kurang Efisien</span>
+                                </div>
+                                <ul class="space-y-3 text-sm text-slate-300">
+                                    <li class="flex items-start gap-2.5"><i data-lucide="x-circle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i> Tarif mahal karena harus bolak-balik (07.30, 11.00, 16.00) & susah dapat saat hujan pagi</li>
+                                    <li class="flex items-start gap-2.5"><i data-lucide="x-circle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i> Kalau bertahan nunggu di sekolah dari jam 11.00 sampai jam 16.00 pasti bosan & capek</li>
+                                    <li class="flex items-start gap-2.5"><i data-lucide="x-circle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i> Mobil Bapak tetap menganggur dan berisiko rusak</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-950/80 to-indigo-950/80 border border-sky-500/40">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-bold text-white text-base">Jika Bawa Mobil Bapak</span>
+                                    <span class="px-3 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-300 font-semibold">Lebih Hemat & Aman</span>
+                                </div>
+                                <ul class="space-y-3 text-sm text-slate-100">
+                                    <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i> Bisa pulang istirahat di rumah jam 11.00 lalu ke les jam 16.00 tanpa boros ongkos Grab</li>
+                                    <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i> Aman saat hujan pagi & Mamak berangkat kerja jam 07.00 dengan santai</li>
+                                    <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i> Mesin mobil Bapak terawat & melatih tanggung jawab Ory</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-gradient-to-br from-sky-950/80 to-indigo-950/80 border border-sky-500/40">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-bold text-white text-base">Jika Bawa Mobil Bapak</span>
+                                    <span class="px-3 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-300 font-semibold">Lebih Hemat & Aman</span>
+                                </div>
+                                <ul class="space-y-3 text-sm text-slate-100">
+                                    <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i> Tidak kehujanan pagi & tidak perlu menunggu lama</li>
+                                    <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i> Mesin mobil Bapak terawat karena rutin bergerak</li>
+                                    <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i> Melatih kemandirian, tanggung jawab & masa depan berkharisma</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
+                                <i data-lucide="award" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-base">Menambah Experience & Positive Aura</h4>
+                                <p class="text-sm text-slate-300 mt-1 leading-relaxed">
+                                    Kawan-kawan Ory di sekolah rata-rata sudah terbiasa membawa kendaraan sendiri. Dengan bimbingan Bapak & Mamak, Ory ingin menambah pengalaman menyetir dengan sikap dewasa, tenang, dan penuh tanggung jawab.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 5,
+                badge: "HALAMAN 05 • JANJI & ATURAN MAIN",
+                title: "Komitmen Keselamatan Oryza Ginting",
+                subtitle: "Standar disiplin yang wajib Ory patuhi demi ketenangan Bapak dan Mamak.",
+                render: () => `
+                    <div class="glass-card w-full rounded-3xl p-6 sm:p-10 slide-enter">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm font-semibold mb-5">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            <span>HALAMAN 05 • JANJI KESELAMATAN & DISIPLIN</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                            4 Janji Utama <span class="text-emerald-400">Ory kepada Bapak & Mamak</span>
+                        </h2>
+                        <p class="text-slate-200 text-base mb-6">
+                            Supaya Bapak dan Mamak tenang selama bekerja, Ory siap memegang teguh 4 aturan ini:
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-sm flex items-center justify-center">1</span>
+                                    <h3 class="font-bold text-white text-base sm:text-lg">Utamakan Keselamatan</h3>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Wajib pakai sabuk pengaman (<em>seatbelt</em>), menyetir santai tidak ngebut, hati-hati saat jalan licin/hujan, dan tidak main HP saat menyetir.
+                                </p>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-sm flex items-center justify-center">2</span>
+                                    <h3 class="font-bold text-white text-base sm:text-lg">Rute Jelas & Izin Dulu</h3>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Hanya dipakai untuk rute Rumah – Sekolah – Tempat Les – Rumah. Jika ada keperluan lain, wajib izin Bapak atau Mamak dulu.
+                                </p>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-sm flex items-center justify-center">3</span>
+                                    <h3 class="font-bold text-white text-base sm:text-lg">Selalu Kabari Saat Tiba</h3>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Langsung kirim pesan WA saat sampai di sekolah, sampai di tempat les, dan saat tiba kembali di rumah.
+                                </p>
+                            </div>
+
+                            <div class="p-5 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-sm flex items-center justify-center">4</span>
+                                    <h3 class="font-bold text-white text-base sm:text-lg">Jaga Kebersihan & Kondisi</h3>
+                                </div>
+                                <p class="text-sm text-slate-300 leading-relaxed">
+                                    Mobil dijaga tetap bersih, rapi, dan langsung melapor ke Bapak jika ada indikator menyala atau hal yang perlu dicek.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 6,
+                badge: "HALAMAN 06 • PENUTUP & KONFIRMASI",
+                title: "Kesimpulan & Konfirmasi Persetujuan",
+                subtitle: "Langkah awal yang terukur untuk membuktikan tanggung jawab.",
+                render: () => `
+                    <div class="glass-card w-full rounded-3xl p-6 sm:p-10 text-center slide-enter border border-sky-500/30">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-pill text-sky-400 text-xs sm:text-sm font-semibold mb-4">
+                            <i data-lucide="flag" class="w-4 h-4"></i>
+                            <span>HALAMAN 06 • PENUTUP & JAWABAN ORANG TUA</span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white max-w-2xl mx-auto leading-tight mb-4">
+                            Terima Kasih Sudah Membaca, <span class="gradient-text">Bapak & Mamak</span> 🙏🏻
+                        </h2>
+
+                        <!-- Exact requested quote highlighted clearly -->
+                        <div class="max-w-2xl mx-auto p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950/60 border border-sky-500/30 mb-6 shadow-inner">
+                            <p class="text-base sm:text-lg font-medium text-slate-100 leading-relaxed italic">
+                                "Apapun jawabannya dapat diterima, namun lebih diterima dengan senang hati jika dijawab <strong class="text-emerald-400 not-italic">IYA</strong> pada nomor atau email di bawah ini:"
+                            </p>
+                            <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm sm:text-base font-bold">
+                                <a href="https://wa.me/6281264901510?text=Iya%20Ory%2C%20Bapak%20dan%20Mamak%20izinkan%20coba%20bawa%20mobil%20besok.%20Hati-hati%20di%20jalan%20ya!" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-500/20">
+                                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                                    <span>+6281264901510</span>
+                                </a>
+                                <a href="mailto:oryzapranantha.ginting@gmail.com?subject=Jawaban%20Proposal%20Mobil%20Ory&body=Iya%20Ory%2C%20Bapak%20dan%20Mamak%20setuju.%20Jaga%20keselamatan%20dan%20rawat%20mobilnya%20baik-baik%20ya." class="w-full sm:w-auto px-5 py-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="mail" class="w-5 h-5"></i>
+                                    <span class="break-all">oryzapranantha.ginting@gmail.com</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Interactive Decision Buttons for Parents -->
+                        <div class="max-w-xl mx-auto p-4 rounded-2xl bg-slate-900/90 border border-slate-800 mb-4">
+                            <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-3">Atau tekan tombol konfirmasi cepat di layar ini:</p>
+                            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                                <button onclick="approveProposal('trial')" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition active:scale-95">
+                                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                                    <span>Iya, Setuju Dicoba Besok</span>
+                                </button>
+                                <button onclick="approveProposal('discuss')" class="flex-1 py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition active:scale-95">
+                                    <i data-lucide="message-square" class="w-5 h-5 text-sky-400"></i>
+                                    <span>Diskusi Syarat Dulu</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            Hormat kami, <strong class="text-slate-200">Oryza Pranantha Ginting</strong>
+                        </p>
+                    </div>
+                `
+            }
+        ];
+
+        let currentSlide = 0;
+        let isOverviewMode = false;
+
+        // Initialize UI
+        function init() {
+            document.getElementById('totalSlideNum').textContent = slides.length;
+            renderDots();
+            renderCurrentSlide();
+            lucide.createIcons();
+        }
+
+        // Render Navigation Dots
+        function renderDots() {
+            const dotsContainer = document.getElementById('slideDots');
+            dotsContainer.innerHTML = slides.map((_, idx) => `
+                <button onclick="goToSlide(${idx})" aria-label="Halaman ${idx + 1}"
+                    class="h-3 rounded-full transition-all duration-300 ${idx === currentSlide ? 'w-9 bg-sky-400' : 'w-3 bg-slate-700 hover:bg-slate-600'}">
+                </button>
+            `).join('');
+        }
+
+        // Render Current Active Slide
+        function renderCurrentSlide() {
+            const container = document.getElementById('singleSlideContainer');
+            container.innerHTML = slides[currentSlide].render();
+
+            // Update indicators
+            document.getElementById('currentSlideNum').textContent = currentSlide + 1;
+            const progressPercent = ((currentSlide + 1) / slides.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+
+            // Update buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            const nextBtnText = document.getElementById('nextBtnText');
+
+            if (currentSlide === slides.length - 1) {
+                nextBtnText.textContent = 'Halaman Terakhir';
+                nextBtn.classList.add('opacity-60');
+            } else {
+                nextBtnText.textContent = 'Halaman Selanjutnya';
+                nextBtn.classList.remove('opacity-60');
+            }
+
+            renderDots();
+            lucide.createIcons();
+        }
+
+        function changeSlide(direction) {
+            const nextIndex = currentSlide + direction;
+            if (nextIndex >= 0 && nextIndex < slides.length) {
+                currentSlide = nextIndex;
+                renderCurrentSlide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            if (isOverviewMode) {
+                togglePresentationMode();
+            } else {
+                renderCurrentSlide();
+            }
+        }
+
+        // Toggle between Presentation Mode and Overview Mode
+        function togglePresentationMode() {
+            isOverviewMode = !isOverviewMode;
+            const singleContainer = document.getElementById('singleSlideContainer');
+            const allContainer = document.getElementById('allSlidesContainer');
+            const controls = document.getElementById('slideControls');
+            const viewModeText = document.getElementById('viewModeText');
+
+            if (isOverviewMode) {
+                singleContainer.classList.add('hidden');
+                controls.classList.add('hidden');
+                allContainer.classList.remove('hidden');
+                viewModeText.textContent = 'Kembali Per Halaman';
+
+                allContainer.innerHTML = slides.map(s => s.render()).join('');
+                lucide.createIcons();
+            } else {
+                allContainer.classList.add('hidden');
+                singleContainer.classList.remove('hidden');
+                controls.classList.remove('hidden');
+                viewModeText.textContent = 'Baca Semua Sekaligus';
+                renderCurrentSlide();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            if (isOverviewMode) {
+                togglePresentationMode();
+            } else {
+                renderCurrentSlide();
+            }
+        }
+
+        // Toggle between Presentation Mode and Overview Mode
+        function togglePresentationMode() {
+            isOverviewMode = !isOverviewMode;
+            const singleContainer = document.getElementById('singleSlideContainer');
+            const allContainer = document.getElementById('allSlidesContainer');
+            const controls = document.getElementById('slideControls');
+            const viewModeText = document.getElementById('viewModeText');
+
+            if (isOverviewMode) {
+                singleContainer.classList.add('hidden');
+                controls.classList.add('hidden');
+                allContainer.classList.remove('hidden');
+                viewModeText.textContent = 'Mode Presentasi';
+
+                allContainer.innerHTML = slides.map(s => s.render()).join('');
+                lucide.createIcons();
+            } else {
+                allContainer.classList.add('hidden');
+                singleContainer.classList.remove('hidden');
+                controls.classList.remove('hidden');
+                viewModeText.textContent = 'Lihat Semua Slide';
+                renderCurrentSlide();
+            }
+        }
+
+        // Interactive Modal Handler
+        function approveProposal(type) {
+            const modal = document.getElementById('approvalModal');
+            const title = document.getElementById('modalTitle');
+            const msg = document.getElementById('modalMessage');
+
+            if (type === 'trial') {
+                title.textContent = 'Izin Uji Coba Disetujui!';
+                msg.textContent = 'Terima kasih Bapak & Mamak atas kepercayaannya. Ory siap menjalankan komitmen keselamatan, merawat inventaris mobil, dan mengabari setiap perjalanan.';
+            } else {
+                title.textContent = 'Siap Mendengarkan Arahan!';
+                msg.textContent = 'Silakan Bapak & Mamak sampaikan syarat tambahan atau catatan khusus sebelum Ory mulai membawa mobil besok. Ory siap mencatat dan mematuhinya.';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('approvalModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Keyboard Navigation Support
+        document.addEventListener('keydown', (e) => {
+            if (isOverviewMode) return;
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+
+        // Touch Swipe Support for Mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            if (isOverviewMode) return;
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) changeSlide(1);
+                else changeSlide(-1);
+            }
+        }, { passive: true });
+
+        window.onload = init;
+    </script>
+</body>
+</html>
